@@ -96,7 +96,7 @@ def collect(since, until, cats=None):
                 if not persona or (key in idx and os.path.exists(os.path.join(HERE, idx[key]["text_path"]))):
                     continue
                 safe = re.sub(r"[\\/:*?\"<>|]", "_", r["title"])[:60]
-                txt_guess = os.path.join(HERE, "data", "text", persona, f"{d}_{r['brokerName']}_{safe}.txt")
+                txt_guess = os.path.join(HERE, "data", "text", persona, f"{d}_{r['brokerName']}_{r['researchId']}_{safe}.txt")
                 if os.path.exists(txt_guess):      # 이미 받은 본문 → 목록만 등록
                     head = open(txt_guess, encoding="utf-8").read()[:4000]
                     must = [n for n, b in MUST_READ.items() if b == r["brokerName"] and n in head]
@@ -110,7 +110,7 @@ def collect(since, until, cats=None):
                 summary = re.sub(r"\n\s*\n+", "\n", summary).strip()
                 pdf_url = det.get("attachUrl") or ""
                 safe = re.sub(r"[\\/:*?\"<>|]", "_", r["title"])[:60]
-                pdf_path = os.path.join(HERE, "data", "pdf", persona, f"{d}_{r['brokerName']}_{safe}.pdf")
+                pdf_path = os.path.join(HERE, "data", "pdf", persona, f"{d}_{r['brokerName']}_{r['researchId']}_{safe}.pdf")
                 if pdf_url:
                     os.makedirs(os.path.dirname(pdf_path), exist_ok=True)
                     try:

@@ -1,0 +1,48 @@
+﻿date,issue_id,intensity,what_changed,source,link
+2026-11-05,I01,4,"S&P -4.4%, 나스닥 -5.5%, KOSPI -5.3%의 AI 투매(오라클 조달·데이터센터 규제 우려) [보조출처]",AP 계열(boston.com),https://www.boston.com/news/national-news/2026/11/05/a-brutal-sell-off-for-ai-stocks-sends-wall-street-reeling-and-the-sp-500-tumbles-4-4/
+2026-11-09,I01,4,Economist 커버 'Wipeout' — AI 매도 국면 조명,Economist: Cover Story newsletter: Wipeout,https://www.economist.com/the-world-this-week/2026/11/09/cover-story-newsletter-wipeout
+2026-11-10,I02,4,"10월 CPI 헤드라인 +0.4%, 근원 +0.3% m/m로 예상 상회. 12월 인상 기대 강화 [보조출처]",stockanalysis.com,https://stockanalysis.com/news/us-cpi-rises-october-2026/
+2026-11-11,I01,4,헤지펀드의 '비참한 한 달' — AI 외 투자처 부재,Economist: Lessons from a miserable month for hedge funds,https://www.economist.com/finance-and-economics/2026/11/10/lessons-from-a-miserable-month-for-hedge-funds
+2026-11-12,I01,5,"젠슨 황 엔비디아 CEO 사임(스파이 의혹 관련 스캔들), 주가 급락",Economist: Jensen Huang is out. His successor has the toughest job in tech,https://www.economist.com/business/2026/11/12/jensen-huang-is-out-his-successor-has-the-toughest-job-in-tech
+2026-11-12,I03,3,"미 2Y 4.56%→4.86%, DXY 103대로 상승 시작(데이터)",prices.csv,market_deck/output/prices.csv
+2026-11-16,I04,3,Anthropic 대형 IPO가 OpenAI를 압박,Economist: Anthropic's giant IPO puts the heat on OpenAI,https://www.economist.com/business/2026/11/15/anthropics-giant-ipo-puts-the-heat-on-openai
+2026-11-18,I01,4,엔비디아 실적은 호조였지만 리더십 공백 우려가 지속,Economist: Nvidia's roaring results can't hide its troubles,https://www.economist.com/business/2026/11/18/nvidias-roaring-results-cant-hide-its-troubles
+2026-11-19,I11,3,중국을 제외한 전 세계 채권금리 상승,Economist: Bond yields are rising everywhere—except China,https://www.economist.com/finance-and-economics/2026/11/19/bond-yields-are-rising-everywhere-except-china
+2026-11-19,I05,3,칩 문제로 트럼프 내각 내분(러트닉 책임론),Economist: A fight over chips is roiling Donald Trump's cabinet,https://www.economist.com/united-states/2026/11/19/a-fight-over-chips-is-roiling-donald-trumps-cabinet
+2026-11-20,I04,4,"Anthropic 상장(약 810억달러, 사상 최대). 곧 추가 자금이 필요할 것이라는 분석","Economist: Anthropic soars, but it may soon be back, cap in hand",https://www.economist.com/business/2026/11/19/anthropic-soars-but-it-may-soon-be-back-cap-in-hand
+2026-11-20,I01,5,"S&P -3.7%(6,910), VIX 35.9 — 월중 저점(데이터)",prices.csv,market_deck/output/prices.csv
+2026-11-23,I01,5,AI 트레이드에서 더 빠질 여지가 있다는 경고,Economist: How much more air can come out of the AI trade?,https://www.economist.com/finance-and-economics/2026/11/22/how-much-more-air-can-come-out-of-the-ai-trade
+2026-11-24,I01,4,젠슨 황 복귀(트럼프 행정부 개입). 공화당 의원들 반발,Economist: Republican lawmakers are in revolt over Jensen Huang's return,https://www.economist.com/united-states/2026/11/24/republican-lawmakers-are-in-revolt-over-jensen-huangs-return
+2026-11-25,I09,2,구리가 AI 프록시 베팅의 함정을 보여준다,Economist: Copper shows how AI is messing with markets,https://www.economist.com/finance-and-economics/2026/11/24/copper-shows-how-ai-is-messing-with-markets
+2026-11-25,I01,5,"KOSPI -6.2%(4,698), 삼성 -9.9%·하이닉스 -11.1%. 직접 원인은 확인 필요 [보조출처]",Mitrade,https://www.mitrade.com/insights/news/live-news/article-3-2278508-20261126
+2026-11-26,I04,4,BOE가 AI 자금조달의 규모와 범위를 금융안정 위협으로 경고,WSJ: BOE Warns Scale and Breadth Of AI Financing Poses Threat to Financial Stability,https://www.wsj.com/world/uk/boe-warns-scale-and-breadth-of-ai-financing-poses-threat-to-financial-stability-005ad739
+2026-11-26,I02,4,한국은행 25bp 인상(3.25%) [보조출처],Korea Times,https://www.koreatimes.co.kr/economy/20261126/kospi-rebounds-slightly-despite-boks-rate-hike
+2026-12-01,I04,4,크레딧 시장이 AI 관련 문제를 숨기고 있다는 경고,WSJ: The Bond Market Is Flashing a New Warning on AI,https://www.wsj.com/finance/investing/the-bond-market-is-flashing-a-new-warning-on-ai-dc4572d0
+2026-12-01,I05,3,미국 정부가 대중 상업관계에 경고. 관세안이 휴전을 위협,WSJ: Trump Administration Issues Blunt Warning About China Commercial Ties,https://www.wsj.com/world/china/trump-administration-issues-blunt-warning-about-china-commercial-ties-27e43d67
+2026-12-01,I09,2,구리 무역흐름이 미국→중국으로 역전,WSJ: Copper Trade Flow Flips to China From U.S.,https://www.wsj.com/logistics-report/copper-trade-flow-flips-to-china-from-u-s-d0f16d0a
+2026-12-02,I05,4,미국 신규 칩 통제가 중국 AI에 타격,Economist: America's new chip controls will hit China's AI industry hard,https://www.economist.com/business/2026/12/01/americas-new-chip-controls-will-hit-chinas-ai-industry-hard
+2026-12-03,I06,3,이란이 호르무즈에서 예인선 공격 확대,WSJ: Exxon Dials Up Diesel Production,https://www.wsj.com/logistics-report/exxon-dials-up-diesel-production-bdf4b053
+2026-12-03,I06,3,UAE 탈퇴 이후 이라크도 OPEC 회의론,Economist: Is OPEC about to implode?,https://www.economist.com/finance-and-economics/2026/12/03/is-opec-about-to-implode
+2026-12-03,I07,2,AI 암호학 돌파가 비트코인 붕괴 공포를 촉발,WSJ: AI Cryptography Breakthroughs Spark Fears of a Bitcoin Doomsday,https://www.wsj.com/finance/currencies/ai-cryptography-breakthroughs-spark-fears-of-a-bitcoin-doomsday-edbd6609
+2026-12-04,I01,5,젠슨 황 상원 청문회에서 국가안보 의혹 해소 실패,WSJ: The Six Key Takeaways From Jensen Huang's Capitol Hill Grilling,https://www.wsj.com/politics/policy/the-six-key-takeaways-from-jensen-huangs-capitol-hill-grilling-7a01c1a4
+2026-12-04,I01,5,OpenAI 연환산 매출 500억달러로 두 달째 정체,WSJ: OpenAI Trails Internal Targets in Year-End Push to Increase Revenue,https://www.wsj.com/tech/ai/anthropic-ipo-openai-funding-a98add56
+2026-12-04,I04,4,대형 IPO가 주식 공급을 폭증시킬 위험,WSJ: Blockbuster IPOs Threaten to Flood the Market With Stock,https://www.wsj.com/finance/stocks/blockbuster-ipos-threaten-to-flood-the-market-with-stock-62d78330
+2026-12-04,I03,4,엔화 약세로 개입 경고 재부상(연준·BOJ 앞두고),"WSJ: Yen Again Facing Intervention Risk Ahead of Fed, BOJ Meetings",https://www.wsj.com/finance/currencies/yen-again-facing-intervention-risk-ahead-of-fed-boj-meetings-586336a4
+2026-12-04,I08,3,"11월 고용 부진으로 달러·국채금리 하락, 장기 긴축 전망 약화",WSJ: Dollar Falls as Dismal Payrolls Weigh on Fed Outlook,https://www.wsj.com/finance/currencies/yens-danger-zone-seen-at-162-163-per-dollar-cfa0a60b
+2026-12-04,I05,3,하원이 중국차 금지(2042년까지) 법안 표결 예정,WSJ: U.S. Lawmakers Are Poised to Keep Chinese Cars Out Through 2042,https://www.wsj.com/business/autos/u-s-lawmakers-are-poised-to-keep-chinese-cars-out-through-2042-5afa5046
+2026-12-04,I07,3,크립토 폭락이 아시아 AI주 공포를 재점화,WSJ: Asian Markets Turn Lower as Crypto Crash Revives AI Fears,https://www.wsj.com/finance/stocks/asian-stocks-fall-as-investors-weigh-nvidia-testimony-f96e9dd9
+2026-12-05,I01,5,"엔비디아 내부통제 중대 결함으로 10-Q 지연, 과거 감사보고서 신뢰 불가",FT: Nvidia finds 'material weaknesses' in controls over financial reporting,https://www.ft.com/content/5b6c122b-1b13-4d06-8f4e-b43705b68803
+2026-12-05,I05,4,"엔비디아 스캔들로 대중 강경파 득세, 트럼프 휴전 시험대",WSJ: The Nvidia Scandal Is Emboldening China Hawks—and Testing Trump's Truce,https://www.wsj.com/politics/policy/nvidia-china-us-relationship-ec968e6b
+2026-12-05,I06,3,공급 과잉 전망으로 유가 2거래일 연속 하락,WSJ: Oil Posts Back-to-Back Losses on Abundant Supply Outlook,https://www.wsj.com/business/energy-oil/oil-prices-extend-losses-as-global-supply-concerns-ease-0ede290f
+2026-12-05,I07,3,비트코인 5만달러 하회(2024년 1월 이후 최저),"WSJ: Bitcoin Falls Under $50,000 on Mounting Encryption-Security Concerns",https://www.wsj.com/finance/currencies/bitcoin-falls-on-mounting-encryption-security-concerns-cdb50de3
+2026-12-05,I07,3,"FT는 비트코인 4.2만달러 하회 보도(WSJ와 수치 차이, 확인 필요)","FT: Bitcoin plunges below $42,000 on fears AI could crack its security",https://www.ft.com/content/3e510b20-6ac5-4051-878b-f6c85515e5ac
+2026-12-05,I10,2,NYSE·나스닥 12/6 밤 오버나이트 세션 개시 예고,WSJ: NYSE and Nasdaq Are About to Open Overnight. It's Only the Beginning.,https://www.wsj.com/finance/investing/nyse-and-nasdaq-are-about-to-open-overnight-its-only-the-beginning-f739d8e1
+2026-12-06,I03,4,AI 붐과 미국 금리 기대 반전으로 달러 급반등,FT: The mighty dollar is back,https://www.ft.com/content/207ea02a-e716-417e-b04a-4e5a3d66e094
+2026-12-06,I01,5,"SK하이닉스·TSMC 매출 약 1/5이 엔비디아 의존, 다변화 모색",FT: Chipmakers seek to reduce dependence on Nvidia,https://www.ft.com/content/557f53e8-f2d7-4595-9525-d7c12f1b2d63
+2026-12-06,I07,3,OpenAI·Anthropic이 양자내성 암호 전환을 2027년 상반기로 앞당김,FT: OpenAI and Anthropic accelerate plans to overhaul encryption systems,https://www.ft.com/content/f98a5a08-f757-44ad-935b-27ea0b0a43ac
+2026-12-07,I02,5,FT 서베이: 연준 연속 인상 예상. OCBC: 12월 25bp 완전 반영,"FT: Economists expect back-to-back rate hikes from Fed, FT poll shows",https://www.ft.com/content/26ce9b75-1a84-4039-9ec7-9eea51f7d7b6
+2026-12-07,I11,3,세계를 지배하는 채권금리 상승. 부채한도 처리 촉구,FT: The bond yield that rules the world,https://www.ft.com/content/1d222396-7af9-45f5-a2b7-92e50b906f67
+2026-12-07,I06,3,호르무즈 인근 F-16 추락은 우군 오인 사격,WSJ: U.S. Says Friendly Fire Brought Down F-16 Near Strait of Hormuz,https://www.wsj.com/politics/national-security/u-s-investigating-whether-friendly-fire-brought-down-f-16-near-iran-f2223c94
+2026-12-07,I07,3,"StanChart 보안 업그레이드 중 디지털뱅킹 장애, 일본 최대 IPO가 사이버공격으로 취소",FT: Cyber attack derails Japan's biggest IPO this year,https://www.ft.com/content/0e9a2473-a814-4c82-8099-1a7838484300
+2026-12-07,I10,2,"월가 23시간 거래 개시, 아시아 초기 거래는 미미",FT: Wall Street begins 23-hour trading,https://www.ft.com/content/091cb611-555f-4ff0-b295-cfec7b645651
+2026-12-07,I05,4,FT 사설: 칩 통제를 동맹(ASML)에 돌리지 말라,FT: America must not turn its chip controls on allies,https://www.ft.com/content/fc3f06dc-8c0b-472b-af3a-88be949a088c

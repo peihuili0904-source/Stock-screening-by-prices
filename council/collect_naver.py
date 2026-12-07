@@ -49,6 +49,9 @@ def load_index():
 
 def save_index(rows):
     os.makedirs(os.path.dirname(IDX), exist_ok=True)
+    merged = load_index()          # 병렬 실행 대비: 디스크의 최신 목록과 합친다
+    merged.update(rows)
+    rows = merged
     with open(IDX, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, FIELDS)
         w.writeheader()
@@ -73,10 +76,10 @@ def _to_text(pdf_path, summary):
     return txt_path, body
 
 
-def collect(since, until):
+def collect(since, until, cats=None):
     idx = load_index()
     new = 0
-    for cat in CATEGORIES:
+    for cat in (cats or CATEGORIES):
         page = 1
         while True:
             rows = _get(f"{BASE}/front-api/research/list?category={cat}&page={page}&pageSize=50")["result"]
@@ -91,6 +94,16 @@ def collect(since, until):
                 persona = _persona(r["brokerName"], cat)
                 key = f"{cat}-{r['researchId']}"
                 if not persona or (key in idx and os.path.exists(os.path.join(HERE, idx[key]["text_path"]))):
+                    continue
+                safe = re.sub(r"[\\/:*?\"<>|]", "_", r["title"])[:60]
+                txt_guess = os.path.join(HERE, "data", "text", persona, f"{d}_{r['brokerName']}_{safe}.txt")
+                if os.path.exists(txt_guess):      # 이미 받은 본문 → 목록만 등록
+                    head = open(txt_guess, encoding="utf-8").read()[:4000]
+                    must = [n for n, b in MUST_READ.items() if b == r["brokerName"] and n in head]
+                    idx[key] = {"key": key, "research_id": r["researchId"], "date": d, "broker": r["brokerName"],
+                                "category": CATEGORIES[cat], "title": r["title"], "persona": persona,
+                                "must_read": ",".join(must), "pdf_url": "", "page_url": r.get("endUrl", ""),
+                                "text_path": os.path.relpath(txt_guess, HERE)}
                     continue
                 det = _get(f"{BASE}/api/research/{cat}/{r['researchId']}")["researchContent"]
                 summary = html.unescape(re.sub(r"<[^>]+>", "\n", det.get("content") or ""))
@@ -113,6 +126,8 @@ def collect(since, until):
                             "must_read": ",".join(must), "pdf_url": pdf_url, "page_url": r.get("endUrl", ""),
                             "text_path": os.path.relpath(txt_path, HERE)}
                 new += 1
+                if new % 20 == 0:
+                    save_index(idx)
             if rows[-1]["writeDate"] < since:
                 break
             page += 1
@@ -125,9 +140,10 @@ if __name__ == "__main__":
     ap.add_argument("--since", required=True)
     ap.add_argument("--until", default=date.today().isoformat())
     ap.add_argument("--keep-pdf", action="store_true")
+    ap.add_argument("--categories", help="쉼표로 구분: daily,invest,economy,debenture,industry")
     a = ap.parse_args()
     KEEP_PDF = a.keep_pdf
-    n, idx = collect(a.since, a.until)
+    n, idx = collect(a.since, a.until, a.categories.split(",") if a.categories else None)
     sel = [r for r in idx.values() if a.since <= r["date"] <= a.until]
     print(f"새로 수집 {n}건 / 기간 내 {len(sel)}건")
     for p in ["A", "B"]:

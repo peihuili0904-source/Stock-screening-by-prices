@@ -21,7 +21,7 @@ description: 세 페르소나(A 신한투자증권 담당, B 타사 리포트·�
 | B | 한화·유진·KB(시황) 등 | 같은 명령의 persona=B |
 | B | NH·신영(김효진)·KB 전략·해외주식 전략·해외 IB | Google Drive `주식전략` 폴더(id `1MgqvsYEPdG05oBmor4DqE-LkrB-M3oay`), `createdTime` 으로 새 파일만. 파일명 `증권사_카테고리_제목_YYYYMMDD.pdf` |
 | B | 시장 데이터 | `market_deck/output/prices.csv`(없으면 `cd ../market_deck && python build.py`), 선행 EPS·PER `market_deck/inputs/valuation_*.xlsx` |
-| C | WSJ·Barron's·FT·Economist | Gmail 라벨 `WSJ`, `Barron's`, `FT`, `Economist` 의 최근 메일만 검색해 읽는다(다른 메일은 열지 않음). Gmail 커넥터가 없으면 그 사실을 적고 공개 RSS(`.claude/skills/market-research/scripts/fetch_news.py`)로 제목·요약만 쓴다 |
+| C | WSJ·Barron's·FT·Economist | Gmail 라벨 `WSJ`, `Barron's`, `FT`, `Economist` 의 최근 메일만 검색해 읽는다(다른 메일은 열지 않음). **기본은 Gmail.** Gmail 커넥터가 꺼져 있거나 라벨 메일이 없을 때만: 그 사실을 보고서에 적고 공개 RSS(`.claude/skills/market-research/scripts/fetch_news.py --hours 720`) + 웹 검색(공개 페이지, 로그인·유료벽 우회 금지)으로 대체한다 |
 
 - 필독: `report_index.csv` 의 `must_read`(유진 허재환)와 드라이브의 신영 김효진 리포트는 반드시 정독한다.
 - 같은 리포트가 네이버와 드라이브에 다 있으면 하나만 쓴다.

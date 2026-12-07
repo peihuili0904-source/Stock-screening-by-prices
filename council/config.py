@@ -26,5 +26,9 @@ MUST_READ = {"허재환": "유진투자증권", "김효진": "신영증권"}
 
 DRIVE_FOLDER_B = "1MgqvsYEPdG05oBmor4DqE-LkrB-M3oay"   # 주식전략 (수동 업로드)
 
-# C: Gmail 라벨 (외신 출처별)
-GMAIL_LABELS = ["WSJ", "Barron's", "FT", "Economist"]
+# C: Gmail — 외신 기사는 라벨 '투자' 하나에 모인다(사용자 지정, 2026-12-07). 이 라벨 밖의 메일은 열지 않는다.
+GMAIL_LABELS = ["투자"]
+GMAIL_QUERY = "label:투자 newer_than:31d"
+# 같은 라벨(또는 substack.com 발신)에 오는 개인 칼럼 — 외신과 함께 C의 근거로 쓰되 '칼럼(의견)'으로 표시
+SUBSTACK_AUTHORS = ["Mohamed El-Erian", "Steve Eisman", "Paul Krugman"]
+GMAIL_SUBSTACK_QUERY = 'from:substack.com newer_than:31d ("El-Erian" OR "Eisman" OR "Krugman")' 

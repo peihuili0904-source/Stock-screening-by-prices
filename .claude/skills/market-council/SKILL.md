@@ -21,7 +21,7 @@ description: 세 페르소나(A 신한투자증권 담당, B 타사 리포트·�
 | B | 한화·유진·KB(시황) 등 | 같은 명령의 persona=B |
 | B | NH·신영(김효진)·KB 전략·해외주식 전략·해외 IB | Google Drive `주식전략` 폴더(id `1MgqvsYEPdG05oBmor4DqE-LkrB-M3oay`), `createdTime` 으로 새 파일만. 파일명 `증권사_카테고리_제목_YYYYMMDD.pdf` |
 | B | 시장 데이터 | `market_deck/output/prices.csv`(없으면 `cd ../market_deck && python build.py`), 선행 EPS·PER `market_deck/inputs/valuation_*.xlsx` |
-| C | WSJ·Barron's·FT·Economist | Gmail 라벨 `WSJ`, `Barron's`, `FT`, `Economist` 의 최근 메일만 검색해 읽는다(다른 메일은 열지 않음). **기본은 Gmail.** Gmail 커넥터가 꺼져 있거나 라벨 메일이 없을 때만: 그 사실을 보고서에 적고 공개 RSS(`.claude/skills/market-research/scripts/fetch_news.py --hours 720`) + 웹 검색(공개 페이지, 로그인·유료벽 우회 금지)으로 대체한다 |
+| C | WSJ·Barron's·FT·Economist + Substack 칼럼(엘 에리안·스티브 아이스만·폴 크루그만) | Gmail 라벨 `투자`의 최근 메일만 읽는다(`config.GMAIL_QUERY`). Substack 칼럼은 라벨 안의 것과, substack.com 발신 중 세 저자 메일(`config.GMAIL_SUBSTACK_QUERY`)만 읽는다. 그 밖의 메일은 열지 않는다. 칼럼은 사실 보도가 아니라 의견이므로 보고서에 '칼럼'으로 구분하고, 리포트 주장을 반박·보강하는 논리로 쓴다(사실 확인 근거로는 외신 기사와 데이터를 쓴다). **기본은 Gmail.** Gmail 커넥터가 꺼져 있거나 라벨 메일이 없을 때만: 그 사실을 보고서에 적고 공개 RSS(`.claude/skills/market-research/scripts/fetch_news.py --hours 720`) + 웹 검색(공개 페이지, 로그인·유료벽 우회 금지)으로 대체한다 |
 
 - 필독: `report_index.csv` 의 `must_read`(유진 허재환)와 드라이브의 신영 김효진 리포트는 반드시 정독한다.
 - 같은 리포트가 네이버와 드라이브에 다 있으면 하나만 쓴다.

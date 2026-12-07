@@ -20,8 +20,11 @@ description: 세 페르소나(A 신한투자증권 담당, B 타사 리포트·�
 | A | 신한투자증권 시황·투자전략·경제·채권·산업 | `python collect_naver.py --since <날짜>` → `ledger/report_index.csv` 의 persona=A, 본문은 `text_path` |
 | B | 한화·유진·KB(시황) 등 | 같은 명령의 persona=B |
 | B | NH·신영(김효진)·KB 전략·해외주식 전략·해외 IB | Google Drive `주식전략` 폴더(id `1MgqvsYEPdG05oBmor4DqE-LkrB-M3oay`), `createdTime` 으로 새 파일만. 파일명 `증권사_카테고리_제목_YYYYMMDD.pdf` |
+| B | 미래에셋·메리츠·한국투자·유진(허재환) 텔레그램 | `python collect_telegram.py --since <날짜>` — 공개 채널 `mirae_dm`, `huhjae`, `meritz_research`, `kisthemacro`(config.TELEGRAM_CHANNELS). 게시물 본문 + 링크된 PDF(미래에셋·메리츠·유진 서버). 한국투자는 웹 뷰어라 게시물 본문만. index에 category=telegram, page_url=t.me 글 주소. 비공개 방 -1373336778 은 읽을 수 없음 |
 | B | 시장 데이터 | `market_deck/output/prices.csv`(없으면 `cd ../market_deck && python build.py`), 선행 EPS·PER `market_deck/inputs/valuation_*.xlsx` |
 | C | WSJ·Barron's·FT·Economist + Substack 칼럼(엘 에리안·스티브 아이스만·폴 크루그만) | Gmail 라벨 `투자`의 최근 메일만 읽는다(`config.GMAIL_QUERY`). Substack 칼럼은 라벨 안의 것과, substack.com 발신 중 세 저자 메일(`config.GMAIL_SUBSTACK_QUERY`)만 읽는다. 그 밖의 메일은 열지 않는다. 칼럼은 사실 보도가 아니라 의견이므로 보고서에 '칼럼'으로 구분하고, 리포트 주장을 반박·보강하는 논리로 쓴다(사실 확인 근거로는 외신 기사와 데이터를 쓴다). **기본은 Gmail.** Gmail 커넥터가 꺼져 있거나 라벨 메일이 없을 때만: 그 사실을 보고서에 적고 공개 RSS(`.claude/skills/market-research/scripts/fetch_news.py --hours 720`) + 웹 검색(공개 페이지, 로그인·유료벽 우회 금지)으로 대체한다 |
+
+**B 자료 우선순위:** 네이버(자동) → 네이버에 없으면 드라이브 `주식전략` 폴더 → 텔레그램 채널. 같은 리포트가 여러 곳에 있으면 네이버/드라이브 PDF를 원문으로 쓰고 텔레그램은 요약·코멘트로만 쓴다.
 
 - 필독: `report_index.csv` 의 `must_read`(유진 허재환)와 드라이브의 신영 김효진 리포트는 반드시 정독한다.
 - 같은 리포트가 네이버와 드라이브에 다 있으면 하나만 쓴다.

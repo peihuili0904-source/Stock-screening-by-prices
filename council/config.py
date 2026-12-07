@@ -32,3 +32,16 @@ GMAIL_QUERY = "label:투자 newer_than:31d"
 # 같은 라벨(또는 substack.com 발신)에 오는 개인 칼럼 — 외신과 함께 C의 근거로 쓰되 '칼럼(의견)'으로 표시
 SUBSTACK_AUTHORS = ["Mohamed El-Erian", "Steve Eisman", "Paul Krugman"]
 GMAIL_SUBSTACK_QUERY = 'from:substack.com newer_than:31d ("El-Erian" OR "Eisman" OR "Krugman")' 
+
+# B 보충: 텔레그램 공개 리서치 채널(네이버에 없는 하우스). 채널명: (증권사, 메모)
+# 비공개 방 -1373336778 은 숫자 ID뿐이라 공개 미리보기로 읽을 수 없음(사용자 확인 필요)
+TELEGRAM_CHANNELS = {
+    "mirae_dm": ("미래에셋증권", "미래에셋 리서치 채널"),
+    "huhjae": ("유진투자증권", "허재환 채널(유진 시황·전략)"),
+    "meritz_research": ("메리츠증권", "메리츠 리서치(전략공감 등)"),
+    "kisthemacro": ("한국투자증권", "한국투자 매크로(채권·경제)"),
+}
+# 텔레그램 링크에서 PDF를 받아도 되는 증권사 서버(환경 허용 목록에도 있어야 함)
+TELEGRAM_PDF_HOSTS = {
+    "img.securities.miraeasset.com", "www.eugenefn.com", "home.imeritz.com",
+}

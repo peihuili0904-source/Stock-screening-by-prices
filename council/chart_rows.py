@@ -1,7 +1,7 @@
 """Claude Docs 차트용 행(rows) 만들기. 근거 그래프는 이 행으로 Docs 안에서 직접 그린다.
 
 예) python chart_rows.py KOSPI 2026-06-01 --mark 2026-11-23:신한_KOSPI밴드_제시 --band 3800:4600
-    python chart_rows.py 반도체\(KR\) 2026-06-01 --vs KOSPI     (상대강도: 둘 다 시작일=100)
+    python chart_rows.py 반도체(KR) 2026-06-01 --vs KOSPI     (상대강도: 둘 다 시작일=100)
 출력: JSON {rows:[{date, value[, vs]}], marks:[{date,label}], band:{lo,hi}} — 주 단위로 줄임
 """
 import argparse, json

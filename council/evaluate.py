@@ -51,7 +51,7 @@ def main():
         r["price_start"], r["price_now"], r["price_change"] = f"{a:.4g}", f"{b:.4g}", f"{c:+.2f}"
         move = c
         bm = r["benchmark"].strip()
-        if bm:
+        if bm and (bm in ASSETS or bm in ECOS):
             _, _, cb = chg(bm, r["report_date"], end)
             if cb is not None:
                 r["excess_vs_benchmark"] = f"{c - cb:+.2f}"

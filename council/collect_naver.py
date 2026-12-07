@@ -90,7 +90,7 @@ def collect(since, until):
                     continue
                 persona = _persona(r["brokerName"], cat)
                 key = f"{cat}-{r['researchId']}"
-                if not persona or key in idx:
+                if not persona or (key in idx and os.path.exists(os.path.join(HERE, idx[key]["text_path"]))):
                     continue
                 det = _get(f"{BASE}/api/research/{cat}/{r['researchId']}")["researchContent"]
                 summary = html.unescape(re.sub(r"<[^>]+>", "\n", det.get("content") or ""))

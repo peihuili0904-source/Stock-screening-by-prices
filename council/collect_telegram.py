@@ -17,6 +17,7 @@ from collect_naver import load_index, save_index, _to_text, UA
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(os.path.dirname(HERE), "data")
+SKIP_RESOLVE = {"buly.kr"}   # TLS가 끊겨 매번 시간 초과 — 주소만 남긴다
 SHORTENERS = {"han.gl", "vo.la", "buly.kr", "tinyurl.com", "zrr.kr", "link24.kr", "alie.kr"}
 KST = timezone(timedelta(hours=9))
 
@@ -42,6 +43,8 @@ def _resolve(url):
     """단축 URL → 원문 주소(한 단계씩 최대 3번)."""
     op = urllib.request.build_opener(_NoRedirect)
     for _ in range(3):
+        if urlparse(url).hostname in SKIP_RESOLVE:
+            return url
         if urlparse(url).hostname not in SHORTENERS:
             return url
         try:
@@ -131,9 +134,10 @@ def collect(since, until, channels):
             before = min(p["id"] for p in posts)
             if before <= 1:
                 break
-        print(ch, broker, sum(1 for k in new if k.startswith(f"tg-{ch}-")), "건")
-    if new:
-        save_index(new)
+        got = {k: v for k, v in new.items() if k.startswith(f"tg-{ch}-")}
+        if got:
+            save_index(got)          # 채널마다 바로 기록: 중간에 멈춰도 앞 채널은 남는다
+        print(ch, broker, len(got), "건", flush=True)
     return new
 
 

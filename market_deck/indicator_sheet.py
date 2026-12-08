@@ -8,6 +8,8 @@ import datetime as dt, io, os
 import pandas as pd, requests
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.chart import LineChart, Reference
+from openpyxl.chart.axis import DateAxis
 from openpyxl.utils import get_column_letter
 from data import change_table
 
@@ -124,6 +126,55 @@ def write(ws, header, rows, widths=None):
             c.alignment = Alignment(wrap_text=True, vertical="top")
 
 
+CHARTS = [  # 제목, 세로축, [(지표, 색)]  — '가격(일별 1년)' 탭을 그대로 참조하는 엑셀 차트
+    ("달러인덱스 (DXY)", "지수", [("달러인덱스", "335999")]),
+    ("WTI 원유", "달러/배럴", [("WTI", "BF5919")]),
+    ("금", "달러/온스", [("금", "BF9919")]),
+    ("천연가스 (Henry Hub)", "달러/MMBtu", [("천연가스", "408C59")]),
+    ("美 국채 2Y·10Y와 국고 3Y·10Y", "금리(%)",
+     [("美 2Y", "8CB3E6"), ("美 10Y", "1A4DA6"), ("국고 3Y", "F2997F"), ("국고 10Y", "BF261A")]),
+]
+
+
+def add_charts(wb, src="가격(일별 1년)"):
+    ws_src = wb[src]
+    head = [c.value for c in ws_src[1]]
+    n = ws_src.max_row
+    ws = wb.create_sheet("달러·원자재·금리 차트", 3)
+    ws["A1"] = "달러인덱스·WTI·금·천연가스와 美·韓 금리, 최근 1년 일별 종가"
+    ws["A1"].font = Font(bold=True, size=13)
+    ws["A2"] = f"데이터: '{src}' 탭. 차트를 클릭하면 엑셀에서 색·축·범위를 바로 고칠 수 있다."
+    dates = Reference(ws_src, min_col=1, min_row=2, max_row=n)
+    for i, (title, ytitle, series) in enumerate(CHARTS):
+        ch = LineChart()
+        ch.title, ch.y_axis.title = title, ytitle
+        ch.x_axis = DateAxis(crossAx=100)
+        ch.x_axis.number_format, ch.x_axis.majorTimeUnit = "yy-mm", "months"
+        ch.x_axis.title = "날짜"
+        ch.y_axis.crossAx = 500
+        ch.display_blanks = "span"          # 휴일 빈칸은 선을 이어서
+        ch.x_axis.delete = ch.y_axis.delete = False
+        for name, color in series:
+            col = head.index(name) + 1
+            ch.add_data(Reference(ws_src, min_col=col, min_row=1, max_row=n), titles_from_data=True)
+            s = ch.series[-1]
+            s.graphicalProperties.line.solidFill = color
+            s.graphicalProperties.line.width = 19050
+            s.smooth = False
+            s.marker.symbol = "none"
+        ch.set_categories(dates)
+        if ytitle == "금리(%)":           # 0부터 그리면 선이 붙어 보인다
+            ch.y_axis.scaling.min, ch.y_axis.scaling.max, ch.y_axis.majorUnit = 2.5, 5.5, 0.5
+        if len(series) == 1:
+            ch.legend = None
+        else:
+            ch.legend.position = "b"
+        wide = len(series) > 1
+        ch.width, ch.height = (33 if wide else 16), (10 if wide else 9)
+        anchor = "A48" if wide else ["A4", "J4", "A25", "J25"][i]
+        ws.add_chart(ch, anchor)
+
+
 def build(out):
     px = pd.read_csv("output/prices.csv", index_col=0, parse_dates=True)
     tbl, kind = change_table(px)
@@ -169,6 +220,8 @@ def build(out):
     write(ws, ["날짜"] + list(d.columns),
           [[i.date()] + [None if pd.isna(v) else round(float(v), 4) for v in r] for i, r in d.iterrows()],
           [12] + [11] * len(d.columns))
+    for c in ws["A"][1:]:
+        c.number_format = "yyyy-mm-dd"
 
     write(wb.create_sheet("매크로 발표"),
           ["지역", "지표", "기준월", "발표일", "발표치", "컨센서스", "이전치", "결과", "왜 그렇게 나왔나", "출처"],
@@ -182,6 +235,7 @@ def build(out):
     write(wb.create_sheet("통화정책"), ["기관", "회의일", "결정", "금리(결정 후)", "표결·소수의견", "뉘앙스·전망", "다음 회의", "출처"],
           POLICY, [8, 22, 18, 16, 20, 70, 10, 28])
     write(wb.create_sheet("일정"), ["일시(KST)", "이벤트", "볼 것", "결과에 따라 바뀌는 판단"], SCHEDULE, [14, 40, 36, 30])
+    add_charts(wb)
     wb.save(out)
     return out
 

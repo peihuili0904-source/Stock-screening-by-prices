@@ -12,6 +12,9 @@ CATEGORIES = {
 # A: 신한투자증권 — 모든 카테고리
 A_BROKERS = {"신한투자증권": ["daily", "invest", "economy", "debenture", "industry"]}
 
+# A: 신한 — 네이버 자동 + 드라이브 신한 폴더(사용자가 직접 올림)
+DRIVE_SHINHAN_FOLDER = "1lwsoUxQnX0LcTWo2lviPLaPKZsToRGvN"
+DRIVE_STRATEGY_FOLDER = "1MgqvsYEPdG05oBmor4DqE-LkrB-M3oay"
 # B: 타사 — 네이버에 올라오는 것만 자동. NH·신영·KB 전략·해외 IB는 드라이브 '주식전략' 폴더(수동)
 B_BROKERS = {
     "한화투자증권": ["daily", "invest", "economy", "debenture"],

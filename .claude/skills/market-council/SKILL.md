@@ -18,6 +18,7 @@ description: 세 페르소나(A 신한투자증권 담당, B 타사 리포트·�
 | 페르소나 | 자료 | 방법 |
 |---|---|---|
 | A | 신한투자증권 시황·투자전략·경제·채권·산업 | `python collect_naver.py --since <날짜>` → `ledger/report_index.csv` 의 persona=A, 본문은 `text_path` |
+| A | 신한 리포트 중 네이버에 없거나 사용자가 직접 올린 것 | Google Drive 신한 폴더(id `1lwsoUxQnX0LcTWo2lviPLaPKZsToRGvN`), `createdTime` 으로 새 파일만. **매 회차 반드시 확인**(네이버에 새 신한 리포트가 없어도) |
 | B | 한화·유진·KB(시황) 등 | 같은 명령의 persona=B |
 | B | NH·신영(김효진)·KB 전략·해외주식 전략·해외 IB | Google Drive `주식전략` 폴더(id `1MgqvsYEPdG05oBmor4DqE-LkrB-M3oay`), `createdTime` 으로 새 파일만. 파일명 `증권사_카테고리_제목_YYYYMMDD.pdf` |
 | B | 미래에셋·메리츠·한국투자·유진(허재환) 텔레그램 | `python collect_telegram.py --since <날짜>` — 공개 채널 `mirae_dm`, `huhjae`, `meritz_research`, `kisthemacro`(config.TELEGRAM_CHANNELS). 게시물 본문 + 링크된 PDF(미래에셋·메리츠·유진 서버). 한국투자는 웹 뷰어라 게시물 본문만. index에 category=telegram, page_url=t.me 글 주소. 비공개 방 -1373336778 은 읽을 수 없음 |

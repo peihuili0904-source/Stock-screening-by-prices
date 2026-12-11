@@ -1,0 +1,156 @@
+# 퇴직연금 자산배분 설정 예시
+# ※ 상품명·숫자는 모두 "예시값"입니다. 실제 상품명과 최신 PER·금리·YTM으로 바꿔서 쓰세요.
+# 비율은 소수로 입력 (3.5% → 0.035)
+
+as_of: 2026-12-11          # 기준일 (만기까지 잔존기간 계산에 사용)
+
+client:
+  name: 샘플고객
+  age: 45
+  retirement_age: 60        # 투자기간 = 60 - 45 = 15년 (또는 horizon_years: 15 로 직접 지정)
+  initial_balance: 100000000
+  annual_contribution: 6000000
+  objective: target_return  # target_return: 목표수익률 달성 최소위험 / max_utility: 효용 극대화
+  target_return: 0.050
+  risk_aversion: 4          # max_utility 일 때 사용
+  target_amount: 300000000  # 은퇴 시 목표 적립금 (달성 확률 계산)
+
+macro:
+  inflation: 0.022
+  krw_short_rate: 0.025     # 환헤지 손익 = 원화 단기금리 - 달러 단기금리
+  usd_short_rate: 0.037
+
+constraints:
+  risky_asset_cap: 0.70               # 퇴직연금 위험자산 한도
+  satellite_max_share_of_equity: 0.30 # 주식 중 위성(국내·기타국) 최대 비중
+
+defaults:
+  ytm_hold_vol: 0.01        # 만기보유 상품의 가정 변동성(신용위험 등). 수익은 YTM으로 고정
+
+asset_classes:
+  equity_core:      {label: "해외주식(코어·미국)",   vol: 0.16, risky: true,  role: core,      min: 0.25, max: 0.60}
+  equity_satellite: {label: "국내·기타주식(위성)",   vol: 0.20, risky: true,  role: satellite, min: 0.00, max: 0.20}
+  domestic_bond:    {label: "국내채권",             vol: 0.035, risky: false, min: 0.10}
+  foreign_bond:     {label: "해외채권",             vol: 0.07, risky: false, max: 0.25}
+  alternatives:     {label: "대체(금·리츠)",        vol: 0.15, risky: true,  intra_corr: 0.1, max: 0.15}
+
+correlations:               # 자산군 간 상관계수 (원화 기준)
+  equity_core:      {equity_satellite: 0.65, domestic_bond: -0.10, foreign_bond: 0.10, alternatives: 0.25}
+  equity_satellite: {domestic_bond: 0.00, foreign_bond: -0.10, alternatives: 0.30}
+  domestic_bond:    {foreign_bond: 0.35, alternatives: 0.10}
+  foreign_bond:     {alternatives: 0.20}
+
+# history_csv: data/prices.csv  # (선택) 월말 가격 CSV. 열 이름 = 상품 id → 해당 상품 변동성·공분산을 실제값으로 대체
+
+products:
+  # ---------- 해외주식(코어) : PER 기반 기대수익
+  - id: us_sp500
+    name: 미국 S&P500 ETF (예시)
+    asset_class: equity_core
+    method: per
+    per: 22.0
+    target_per: 19.0        # 투자기간 동안 회귀 가정 PER
+    div_yield: 0.013
+    buyback_yield: 0.005
+    real_growth: 0.020
+    fee: 0.0007
+  - id: us_nasdaq100
+    name: 미국 나스닥100 ETF (예시)
+    asset_class: equity_core
+    method: per
+    per: 28.0
+    target_per: 23.0
+    div_yield: 0.007
+    buyback_yield: 0.005
+    real_growth: 0.040
+    fee: 0.0007
+    max: 0.20
+
+  # ---------- 국내·기타주식(위성)
+  - id: kospi200
+    name: 코스피200 ETF (예시)
+    asset_class: equity_satellite
+    method: per
+    per: 11.0
+    target_per: 11.0
+    div_yield: 0.020
+    buyback_yield: 0.003
+    real_growth: 0.015
+    inflation: 0.020
+    fee: 0.0005
+  - id: japan
+    name: 일본 TOPIX ETF (예시)
+    asset_class: equity_satellite
+    method: per            # real_growth 없으면 이익수익률(1/PER)+물가
+    per: 16.0
+    fee: 0.003
+    max: 0.05
+
+  # ---------- 국내채권
+  - id: ktb3y
+    name: 국고채 3년 ETF (예시)
+    asset_class: domestic_bond
+    method: rate           # 시중금리 기반
+    rate: 0.027
+    fee: 0.0005
+  - id: tm_etf_2027
+    name: 만기매칭형 회사채 ETF 2027-12 (예시)
+    asset_class: domestic_bond
+    method: ytm_hold       # ★ 입력 YTM = 기대수익률
+    ytm: 0.031
+    maturity: 2027-12-15
+    max: 0.15
+  - id: tm_etf_2029
+    name: 만기매칭형 회사채 ETF 2029-12 (예시)
+    asset_class: domestic_bond
+    method: ytm_hold
+    ytm: 0.034
+    maturity: 2029-12-15
+    max: 0.15
+  - id: corp_aaa_2030
+    name: 회사채 AAA 2030-06 만기 (예시)
+    asset_class: domestic_bond
+    method: ytm_hold
+    ytm: 0.035
+    maturity: 2030-06-20
+    max: 0.10
+  - id: corp_a_2028
+    name: 회사채 A+ 2028-09 만기 (예시)
+    asset_class: domestic_bond
+    method: ytm_hold
+    ytm: 0.042
+    maturity: 2028-09-25
+    max: 0.05
+
+  # ---------- 해외채권
+  - id: ust10_unhedged
+    name: 미국채 10년 ETF 환노출 (예시)
+    asset_class: foreign_bond
+    method: rate
+    rate: 0.042            # 펀드 YTM 또는 미국채 금리
+    vol: 0.09              # 환노출이라 변동성 상향
+    fee: 0.0015
+  - id: global_ig_h
+    name: 글로벌 투자등급 회사채 펀드 (H) (예시)
+    asset_class: foreign_bond
+    method: rate
+    rate: 0.048
+    fx_hedged: true        # +(원화금리-달러금리)
+    vol: 0.06
+    fee: 0.004
+
+  # ---------- 대체
+  - id: gold
+    name: 금현물 ETF (예시)
+    asset_class: alternatives
+    method: fixed
+    expected_return: 0.030
+    vol: 0.15
+  - id: kreits
+    name: 국내 리츠 ETF (예시)
+    asset_class: alternatives
+    method: yield_growth
+    div_yield: 0.065
+    growth: -0.010
+    vol: 0.17
+    fee: 0.0029

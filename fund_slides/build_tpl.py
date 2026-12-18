@@ -160,8 +160,49 @@ def returns_table(slide, x, y, w, labels, rows, name):
             set_cell(tbl.cell(i, j), txt, 9.5, F_BOLD if strong else F_MED, pcolor(num), strong, LIGHT if strong else None)
 
 
+def line_chart(slide, x, y, w, h, c, name):
+    """Return lines only (used when no fund-size history is available)."""
+    cd = CategoryChartData()
+    cd.categories = c["dates"]
+    cd.add_series("펀드 수익률(%)", c["fund"])
+    if any(v is not None for v in c["bm"]):
+        cd.add_series(c.get("bmLabel", "평가사 BM") + "(%)", c["bm"])
+    gf = slide.shapes.add_chart(XL_CHART_TYPE.LINE, x, y, w, h, cd)
+    gf.name = name
+    chart = gf.chart
+    for k, pl in enumerate(chart.plots[0].series):
+        pl.format.line.color.rgb = RGBColor.from_string(["C00000", "8A93A3"][k])
+        pl.format.line.width = Pt(1.75 if k == 0 else 1.25)
+        pl.smooth = False
+        from pptx.enum.chart import XL_MARKER_STYLE
+        pl.marker.style = XL_MARKER_STYLE.NONE
+    chart.has_title = False
+    chart.has_legend = True
+    chart.legend.position = XL_LEGEND_POSITION.BOTTOM
+    chart.legend.include_in_layout = False
+    chart.legend.font.size = Pt(8)
+    chart.font.size = Pt(8)
+    chart.font.name = F_LIGHT
+    ca = chart.category_axis
+    ca.tick_labels.font.size = Pt(8)
+    ca.tick_labels.font.color.rgb = MUTED
+    ca.format.line.color.rgb = GRID
+    cat_ax = chart._chartSpace.find(qn("c:chart")).find(qn("c:plotArea")).find(qn("c:catAx"))
+    cat_ax.find(qn("c:tickLblPos")).set("val", "low")
+    va = chart.value_axis
+    va.has_major_gridlines = True
+    va.major_gridlines.format.line.color.rgb = GRID
+    va.major_gridlines.format.line.width = Pt(0.5)
+    va.tick_labels.font.size = Pt(8)
+    va.tick_labels.font.color.rgb = MUTED
+    va.format.line.fill.background()
+    return gf
+
+
 def combo_chart(slide, x, y, w, h, c, name):
     """Lines (fund, BM) on the left axis; fund size bars on the right axis."""
+    if all(v is None for v in c["aum"]):
+        return line_chart(slide, x, y, w, h, c, name)
     cd = CategoryChartData()
     cd.categories = c["dates"]
     cd.add_series(c["aumLabel"], c["aum"])
@@ -169,7 +210,7 @@ def combo_chart(slide, x, y, w, h, c, name):
     cd.add_series(line_names[0], c["fund"])
     has_bm = any(v is not None for v in c["bm"])
     if has_bm:
-        line_names.append("평가사 BM(%, 좌)")
+        line_names.append(c.get("bmLabel", "평가사 BM") + "(%, 좌)")
         cd.add_series(line_names[1], c["bm"])
     gf = slide.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, x, y, w, h, cd)
     gf.name = name
@@ -296,7 +337,9 @@ def combo_chart(slide, x, y, w, h, c, name):
 
 for f in funds:
     s = prs.slides.add_slide(layout)
-    kind = "[ETF]" if f["type"] == "etf" else "[펀드]"
+    kind = f.get("kind") or ("[ETF]" if f["type"] == "etf" else "[펀드]")
+    f["chart"]["bmLabel"] = f.get("bmLabel", "평가사 BM")
+    bsize = 10 if sum(len(t) for t in f["strategy"]) < 330 else 9.5
     title = s.shapes.title
     title.left, title.top, title.width, title.height = Inches(0.47), Inches(0.5), Inches(9.9), Inches(0.58)
     title.text_frame.text = f"{kind} {f['name']}"
@@ -323,9 +366,14 @@ for f in funds:
         etree.SubElement(sa, qn("a:spcPts"), val="500")
         etree.SubElement(pPr, qn("a:buFont"), typeface="맑은 고딕")
         etree.SubElement(pPr, qn("a:buChar"), char="–")
+        if t.startswith("[투자목적] "):
+            lr = p.add_run()
+            lr.text = "투자목적  "
+            font(lr, bsize, F_BOLD, TITLE, True)
+            t = t[len("[투자목적] "):]
         r = p.add_run()
         r.text = t
-        font(r, 10, F_MED, TEXT)
+        font(r, bsize, F_MED, TEXT)
 
     # Q2 product facts
     section(s, X2, Y1, CW, "상품 개요", "Q2")
@@ -343,10 +391,10 @@ for f in funds:
     section(s, X1, Y2, CW, "수익률 (단위: %)", "Q3")
     textbox(s, X1, Y2 + Inches(0.42), CW, Inches(0.2), "기간 수익률", 9, F_BOLD, MUTED, True, name="Q3 period caption")
     returns_table(s, X1, Y2 + Inches(0.62), CW, f["period"]["labels"],
-                  [("펀드", f["period"]["fund"], True), ("평가사 BM", f["period"]["bm"], False)], "Q3 period table")
+                  [("펀드", f["period"]["fund"], True), (f.get("bmLabel", "평가사 BM"), f["period"]["bm"], False)], "Q3 period table")
     textbox(s, X1, Y2 + Inches(1.48), CW, Inches(0.2), "연도별 수익률", 9, F_BOLD, MUTED, True, name="Q3 yearly caption")
     returns_table(s, X1, Y2 + Inches(1.68), CW, f["yearly"]["labels"],
-                  [("펀드", f["yearly"]["fund"], True), ("평가사 BM", f["yearly"]["bm"], False)], "Q3 yearly table")
+                  [("펀드", f["yearly"]["fund"], True), (f.get("bmLabel", "평가사 BM"), f["yearly"]["bm"], False)], "Q3 yearly table")
 
     # Q4 chart
     section(s, X2, Y2, CW, f["chartTitle"], "Q4")

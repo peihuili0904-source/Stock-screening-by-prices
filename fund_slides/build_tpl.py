@@ -12,6 +12,7 @@ from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
 from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.enum.dml import MSO_LINE_DASH_STYLE
 from pptx.oxml.ns import qn
 from pptx.util import Emu, Inches, Pt
 
@@ -160,10 +161,55 @@ def returns_table(slide, x, y, w, labels, rows, name):
             set_cell(tbl.cell(i, j), txt, 9.5, F_BOLD if strong else F_MED, pcolor(num), strong, LIGHT if strong else None)
 
 
+def flat_labels(ax_el):
+    """Axis labels rotated vertically (one per month, no overlap)."""
+    txPr = ax_el.find(qn("c:txPr"))
+    if txPr is not None:
+        bp = txPr.find(qn("a:bodyPr"))
+        import os
+        mode = os.environ.get("LBL", "v")
+        if mode == "h":
+            bp.set("rot", "0"); bp.set("vert", "horz")
+        elif mode == "v":
+            bp.set("rot", "-5400000"); bp.set("vert", "horz")
+    mt = ax_el.find(qn("c:majorTickMark"))
+    if mt is not None:
+        mt.set("val", "none")
+
+
+def month_ticks(ax):
+    """Data come as 4 weekly points per month with the month label on the first:
+    show one label per month at even spacing."""
+    for tag, val in (("c:tickLblSkip", "4"), ("c:tickMarkSkip", "4")):
+        el = ax.find(qn(tag))
+        if el is None:
+            el = etree.SubElement(ax, qn(tag))
+        el.set("val", val)
+    nm = ax.find(qn("c:noMultiLvlLbl"))
+    if nm is not None:
+        ax.remove(nm)
+        ax.append(nm)
+
+
+def fix_plot_layout(chart, right_axis):
+    """Pin the inner plot area so every chart gets the same proportions."""
+    plot = chart._chartSpace.find(qn("c:chart")).find(qn("c:plotArea"))
+    old = plot.find(qn("c:layout"))
+    if old is not None:
+        plot.remove(old)
+    w = 0.78 if right_axis else 0.88
+    lay = etree.fromstring(
+        '<c:layout xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:manualLayout>'
+        '<c:layoutTarget val="inner"/><c:xMode val="edge"/><c:yMode val="edge"/>'
+        f'<c:x val="0.08"/><c:y val="0.04"/><c:w val="{w}"/><c:h val="0.55"/>'
+        '</c:manualLayout></c:layout>')
+    plot.insert(0, lay)
+
+
 def line_chart(slide, x, y, w, h, c, name):
     """Return lines only (used when no fund-size history is available)."""
     cd = CategoryChartData()
-    cd.categories = c["dates"]
+    cd.categories = [d if d.strip() else "" for d in c["dates"]]
     cd.add_series("펀드 수익률(%)", c["fund"])
     if any(v is not None for v in c["bm"]):
         cd.add_series(c.get("bmLabel", "평가사 BM") + "(%)", c["bm"])
@@ -171,7 +217,9 @@ def line_chart(slide, x, y, w, h, c, name):
     gf.name = name
     chart = gf.chart
     for k, pl in enumerate(chart.plots[0].series):
-        pl.format.line.color.rgb = RGBColor.from_string(["C00000", "8A93A3"][k])
+        pl.format.line.color.rgb = RGBColor.from_string(["002060", "5B9BD5"][k])
+        if k == 1:
+            pl.format.line.dash_style = MSO_LINE_DASH_STYLE.DASH
         pl.format.line.width = Pt(1.75 if k == 0 else 1.25)
         pl.smooth = False
         from pptx.enum.chart import XL_MARKER_STYLE
@@ -189,6 +237,8 @@ def line_chart(slide, x, y, w, h, c, name):
     ca.format.line.color.rgb = GRID
     cat_ax = chart._chartSpace.find(qn("c:chart")).find(qn("c:plotArea")).find(qn("c:catAx"))
     cat_ax.find(qn("c:tickLblPos")).set("val", "low")
+    flat_labels(cat_ax)
+    month_ticks(cat_ax)
     va = chart.value_axis
     va.has_major_gridlines = True
     va.major_gridlines.format.line.color.rgb = GRID
@@ -196,6 +246,7 @@ def line_chart(slide, x, y, w, h, c, name):
     va.tick_labels.font.size = Pt(8)
     va.tick_labels.font.color.rgb = MUTED
     va.format.line.fill.background()
+    fix_plot_layout(chart, False)
     return gf
 
 
@@ -204,7 +255,7 @@ def combo_chart(slide, x, y, w, h, c, name):
     if all(v is None for v in c["aum"]):
         return line_chart(slide, x, y, w, h, c, name)
     cd = CategoryChartData()
-    cd.categories = c["dates"]
+    cd.categories = [d if d.strip() else "" for d in c["dates"]]
     cd.add_series(c["aumLabel"], c["aum"])
     line_names = ["펀드 수익률(%, 좌)"]
     cd.add_series(line_names[0], c["fund"])
@@ -225,7 +276,7 @@ def combo_chart(slide, x, y, w, h, c, name):
     line = etree.Element(qn("c:lineChart"))
     etree.SubElement(line, qn("c:grouping"), val="standard")
     etree.SubElement(line, qn("c:varyColors"), val="0")
-    colors = ["C00000", "8A93A3"]
+    colors = ["002060", "5B9BD5"]
     for k, s in enumerate(sers[1:]):
         bar.remove(s)
         inv = s.find(qn("c:invertIfNegative"))
@@ -236,7 +287,8 @@ def combo_chart(slide, x, y, w, h, c, name):
             s.remove(old)
         spPr = etree.fromstring(
             f'<c:spPr xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
-            f'<a:ln w="{22225 if k == 0 else 15875}" cap="rnd"><a:solidFill><a:srgbClr val="{colors[k]}"/></a:solidFill><a:round/></a:ln></c:spPr>')
+            f'<a:ln w="{22225 if k == 0 else 15875}" cap="rnd"><a:solidFill><a:srgbClr val="{colors[k]}"/></a:solidFill>'
+            f'{"<a:prstDash val=\"dash\"/>" if k == 1 else ""}<a:round/></a:ln></c:spPr>')
         s.find(qn("c:tx")).addnext(spPr)
         marker = etree.fromstring('<c:marker xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:symbol val="none"/></c:marker>')
         spPr.addnext(marker)
@@ -252,16 +304,22 @@ def combo_chart(slide, x, y, w, h, c, name):
         a.set("val", v)
     bspPr = etree.fromstring(
         '<c:spPr xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
-        '<a:solidFill><a:srgbClr val="BDD7EE"/></a:solidFill></c:spPr>')
+        '<a:solidFill><a:srgbClr val="C9C9C9"/></a:solidFill><a:ln><a:noFill/></a:ln></c:spPr>')
     s0 = bar.find(qn("c:ser"))
     old = s0.find(qn("c:spPr"))
     if old is not None:
         s0.remove(old)
     s0.find(qn("c:tx")).addnext(bspPr)
-    gw = bar.find(qn("c:gapWidth"))
-    if gw is None:
-        gw = etree.Element(qn("c:gapWidth"))
-        bar.find(qn("c:ser")).addprevious(gw) if False else None
+    # fund size as a grey area (bar chart element -> area chart element)
+    inv = s0.find(qn("c:invertIfNegative"))
+    if inv is not None:
+        s0.remove(inv)
+    for tag in ("c:barDir", "c:gapWidth", "c:overlap"):
+        el = bar.find(qn(tag))
+        if el is not None:
+            bar.remove(el)
+    bar.find(qn("c:grouping")).set("val", "standard")
+    bar.tag = qn("c:areaChart")
     bar.addnext(line)
 
     cat_ax = plot.find(qn("c:catAx"))
@@ -306,19 +364,8 @@ def combo_chart(slide, x, y, w, h, c, name):
     tlp = cat_ax.find(qn("c:tickLblPos"))
     if tlp is not None:
         tlp.set("val", "low")
-    for ax in (cat_ax,):
-        lbl = ax.find(qn("c:tickLblSkip"))
-        if lbl is None:
-            lbl = etree.SubElement(ax, qn("c:tickLblSkip"))
-        lbl.set("val", "1")
-        mk = ax.find(qn("c:tickMarkSkip"))
-        if mk is None:
-            mk = etree.SubElement(ax, qn("c:tickMarkSkip"))
-        mk.set("val", "1")
-        nm = ax.find(qn("c:noMultiLvlLbl"))
-        if nm is not None:
-            ax.remove(nm)
-            ax.append(nm)
+    flat_labels(cat_ax)
+    month_ticks(cat_ax)
     for tag in ("c:majorGridlines",):
         g = sec_val_ax.find(qn(tag))
         if g is not None:
@@ -332,6 +379,7 @@ def combo_chart(slide, x, y, w, h, c, name):
     txpr = val_ax.find(qn("c:txPr"))
     if txpr is not None and sec_val_ax.find(qn("c:txPr")) is None:
         sec_val_ax.find(qn("c:crossAx")).addprevious(copy.deepcopy(txpr))
+    fix_plot_layout(chart, True)
     return gf
 
 
